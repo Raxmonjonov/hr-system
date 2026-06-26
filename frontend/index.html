@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR System</title>
+<style>
+:root{
+  --p:#6366f1;--pd:#4f46e5;--pl:#e0e7ff;
+  --g:#10b981;--gl:#d1fae5;
+  --y:#f59e0b;--yl:#fef3c7;
+  --r:#ef4444;--rl:#fee2e2;
+  --b:#3b82f6;--bl:#dbeafe;
+  --bg:#f1f5f9;--card:#fff;
+  --sb:#0f172a;--sbh:#1e293b;
+  --tx:#0f172a;--tm:#64748b;--bd:#e2e8f0;
+  --sh:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --shm:0 4px 6px -1px rgba(0,0,0,.07),0 2px 4px -1px rgba(0,0,0,.04);
+  --shl:0 10px 15px -3px rgba(0,0,0,.08),0 4px 6px -2px rgba(0,0,0,.04);
+  --r8:8px;--r12:12px;--r16:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);height:100vh;overflow:hidden}
+
+/* AUTH */
+#auth{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#0f172a,#1e1b4b,#312e81)}
+.abox{background:#fff;border-radius:22px;padding:40px;width:420px;box-shadow:0 32px 64px rgba(0,0,0,.35)}
+.alogo{text-align:center;margin-bottom:28px}
+.alogo-ic{width:56px;height:56px;background:linear-gradient(135deg,var(--p),var(--pd));border-radius:16px;display:inline-flex;align-items:center;justify-content:center;color:#fff;margin-bottom:12px}
+.alogo h1{font-size:21px;font-weight:700}
+.alogo p{color:var(--tm);font-size:13px;margin-top:3px}
+.atabs{display:flex;background:var(--bg);border-radius:10px;padding:3px;margin-bottom:24px}
+.atabs button{flex:1;padding:9px;border:none;background:transparent;border-radius:8px;font-size:13.5px;font-weight:500;cursor:pointer;color:var(--tm);transition:all .15s}
+.atabs button.on{background:#fff;color:var(--p);font-weight:700;box-shadow:var(--sh)}
+
+/* FORMS */
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:12.5px;font-weight:600;color:var(--tx);margin-bottom:5px}
+.iw{position:relative;display:flex;align-items:center}
+.ii{position:absolute;left:11px;color:var(--tm);pointer-events:none;display:flex}
+.fg input,.fg select,.fg textarea{
+  width:100%;padding:10px 13px;border:1.5px solid var(--bd);border-radius:10px;
+  font-size:13.5px;outline:none;transition:border-color .15s,box-shadow .15s;
+  color:var(--tx);font-family:inherit;background:#fff
+}
+.fg input.ic,.fg select.ic{padding-left:36px}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--p);box-shadow:0 0 0 3px var(--pl)}
+.fg textarea{resize:vertical;min-height:78px}
+.fg select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.c2{grid-column:1/-1}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 17px;border:none;border-radius:9px;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;font-family:inherit}
+.bp{background:linear-gradient(135deg,var(--p),var(--pd));color:#fff}
+.bp:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 4px 12px rgba(99,102,241,.4)}
+.bfull{width:100%;padding:12px}
+.bo{background:#fff;color:var(--p);border:1.5px solid var(--bd)}
+.bo:hover{border-color:var(--p);background:var(--pl)}
+.bg{background:transparent;color:var(--tm);border:1.5px solid var(--bd)}
+.bg:hover{background:var(--bg);color:var(--tx)}
+.bd2{background:var(--r);color:#fff}
+.bd2:hover{opacity:.9}
+.bs{padding:7px 13px;font-size:12.5px;border-radius:8px}
+.bi{padding:7px}
+
+/* ERROR */
+.err{background:var(--rl);color:var(--r);border:1px solid #fecaca;border-radius:8px;padding:9px 13px;font-size:13px;margin-bottom:14px;display:none;align-items:center;gap:7px}
+
+/* APP */
+#app{display:none;height:100vh}
+.lay{display:flex;height:100vh}
+
+/* SIDEBAR */
+.sb{width:248px;background:var(--sb);color:#fff;display:flex;flex-direction:column;flex-shrink:0}
+.sbh{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,.07)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-ic{width:36px;height:36px;background:linear-gradient(135deg,var(--p),#818cf8);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.brand-n{font-size:15px;font-weight:700}
+.brand-v{font-size:10.5px;color:rgba(255,255,255,.35)}
+.sbnav{flex:1;padding:12px 8px;overflow-y:auto}
+.ngl{font-size:10px;font-weight:700;color:rgba(255,255,255,.28);text-transform:uppercase;letter-spacing:1px;padding:10px 10px 5px}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,.58);transition:all .15s;margin-bottom:1px;position:relative}
+.ni:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.9)}
+.ni.on{background:rgba(99,102,241,.22);color:#fff}
+.ni.on::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:18px;background:var(--p);border-radius:0 3px 3px 0}
+.nic{display:flex;align-items:center;width:18px;flex-shrink:0;opacity:.65}
+.ni.on .nic,.ni:hover .nic{opacity:1}
+.nbadge{margin-left:auto;background:var(--p);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:20px;min-width:18px;text-align:center}
+.sbf{padding:12px;border-top:1px solid rgba(255,255,255,.07)}
+.uc{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.05)}
+.uav{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.un{font-size:12.5px;font-weight:600}
+.ur{font-size:10.5px;color:rgba(255,255,255,.38)}
+.uinfo{flex:1;overflow:hidden}
+.lbtn{background:none;border:none;color:rgba(255,255,255,.32);cursor:pointer;padding:4px;display:flex;border-radius:6px;transition:all .15s}
+.lbtn:hover{color:var(--r);background:rgba(239,68,68,.14)}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topb{background:#fff;padding:0 26px;height:62px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:var(--sh)}
+.ptitle{font-size:17px;font-weight:700}
+.tbr{display:flex;align-items:center;gap:8px}
+.content{flex:1;overflow-y:auto;padding:22px 26px}
+
+/* LANG SWITCHER */
+.lsw{display:flex;gap:3px;background:var(--bg);border-radius:9px;padding:3px}
+.lsw button{padding:5px 11px;border:none;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;background:transparent;color:var(--tm);transition:all .15s}
+.lsw button.on{background:#fff;color:var(--p);box-shadow:var(--sh)}
+
+/* PAGE */
+.page{display:none}.page.on{display:block}
+
+/* STATS */
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.sc{background:#fff;border-radius:var(--r12);padding:18px;box-shadow:var(--sh);border:1px solid var(--bd);display:flex;align-items:center;gap:14px;transition:box-shadow .15s}
+.sc:hover{box-shadow:var(--shm)}
+.si{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.si.pu{background:#ede9fe;color:#7c3aed}.si.bl{background:var(--bl);color:#2563eb}
+.si.am{background:var(--yl);color:#d97706}.si.gn{background:var(--gl);color:#059669}
+.si.rd{background:var(--rl);color:#dc2626}.si.cy{background:#cffafe;color:#0891b2}
+.sv{font-size:26px;font-weight:800;line-height:1}
+.sl{font-size:12px;color:var(--tm);margin-top:3px;font-weight:500}
+
+/* CARD */
+.card{background:#fff;border-radius:var(--r12);box-shadow:var(--sh);border:1px solid var(--bd);overflow:hidden}
+.ch{padding:16px 20px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ct{font-size:14.5px;font-weight:700}.cs{font-size:12px;color:var(--tm);margin-top:1px}
+.ca{display:flex;align-items:center;gap:8px}
+
+/* SEARCH */
+.sw{position:relative;display:flex;align-items:center}
+.sw .si2{position:absolute;left:10px;color:var(--tm);pointer-events:none;display:flex}
+.sinp{padding:7px 11px 7px 31px;border:1.5px solid var(--bd);border-radius:8px;font-size:13px;outline:none;width:190px;color:var(--tx);background:var(--bg);transition:border-color .15s,width .25s;font-family:inherit}
+.sinp:focus{border-color:var(--p);background:#fff;width:230px;box-shadow:0 0 0 3px var(--pl)}
+
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{padding:10px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--tm);text-transform:uppercase;letter-spacing:.6px;background:var(--bg);border-bottom:1px solid var(--bd);white-space:nowrap}
+tbody td{padding:12px 16px;font-size:13.5px;border-bottom:1px solid var(--bd);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#f8fafc}
+.cav{display:flex;align-items:center;gap:10px}
+.cn{font-weight:600;font-size:14px}.csb{font-size:11.5px;color:var(--tm);margin-top:1px}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;color:#fff;flex-shrink:0}
+.avsm{width:27px;height:27px;font-size:10px}
+.ra{display:flex;gap:5px}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:600}
+.bd-c{background:var(--pl);color:#4338ca}
+.bd-i{background:var(--yl);color:#92400e}
+.bd-d{background:var(--gl);color:#065f46}
+.bd-p{background:var(--pl);color:var(--pd)}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.bd-c .dot{background:#4338ca}.bd-i .dot{background:#d97706}.bd-d .dot{background:#059669}
+
+/* CHIP */
+.chip{display:inline-flex;align-items:center;background:var(--pl);color:var(--pd);border-radius:20px;padding:3px 11px;font-size:12px;font-weight:600}
+.salary{font-weight:700;color:var(--g)}
+.tag{background:var(--bg);color:var(--tm);border:1px solid var(--bd);border-radius:6px;padding:2px 7px;font-size:12px}
+
+/* MODAL */
+.mo{position:fixed;inset:0;background:rgba(15,23,42,.52);backdrop-filter:blur(5px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.mo.on{display:flex}
+.mdl{background:#fff;border-radius:18px;width:520px;max-height:88vh;overflow-y:auto;box-shadow:0 32px 64px rgba(0,0,0,.22);animation:mIn .18s cubic-bezier(.34,1.56,.64,1)}
+.mdl-sm{width:380px}
+@keyframes mIn{from{opacity:0;transform:scale(.94) translateY(-10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.mh{padding:20px 22px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.mt{font-size:16px;font-weight:700}.mst{font-size:12.5px;color:var(--tm);margin-top:2px}
+.mx{width:28px;height:28px;border-radius:7px;border:none;background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--tm);flex-shrink:0;transition:background .15s}
+.mx:hover{background:var(--bd)}
+.mb{padding:18px 22px 22px}
+.mf{display:flex;gap:9px;justify-content:flex-end;padding-top:18px;border-top:1px solid var(--bd);margin-top:18px}
+
+/* TOAST */
+.tc{position:fixed;bottom:20px;right:20px;z-index:2000;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.toast{background:#fff;border-radius:11px;padding:11px 15px;box-shadow:var(--shl);display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;animation:tIn .25s cubic-bezier(.34,1.56,.64,1);border-left:3.5px solid var(--p);min-width:240px;max-width:340px;pointer-events:all}
+.toast.ok{border-color:var(--g)}.toast.er{border-color:var(--r)}.toast.wa{border-color:var(--y)}
+.tic{display:flex;flex-shrink:0}.toast.ok .tic{color:var(--g)}.toast.er .tic{color:var(--r)}.toast.wa .tic{color:var(--y)}
+@keyframes tIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:translateX(0)}}
+
+/* EMPTY */
+.emp{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 20px;color:var(--tm);gap:10px}
+.emp-ic{width:52px;height:52px;background:var(--bg);border-radius:14px;display:flex;align-items:center;justify-content:center}
+.emp p{font-size:13.5px}
+
+/* LOADING */
+.ld{display:flex;align-items:center;justify-content:center;padding:56px;gap:10px;color:var(--tm);font-size:13.5px}
+.sp{width:20px;height:20px;border:2.5px solid var(--bd);border-top-color:var(--p);border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* FILTER */
+.fb{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.fsel{padding:7px 28px 7px 11px;border:1.5px solid var(--bd);border-radius:8px;font-size:13px;outline:none;color:var(--tx);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 9px center;appearance:none;cursor:pointer;transition:border-color .15s;font-family:inherit}
+.fsel:focus{border-color:var(--p);box-shadow:0 0 0 3px var(--pl)}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+/* PROGRESS */
+.pb{height:5px;background:var(--bd);border-radius:3px;overflow:hidden;margin-top:6px}
+.pf{height:100%;border-radius:3px;transition:width .4s ease}
+
+/* PROFILE */
+.ph{background:linear-gradient(135deg,var(--p),var(--pd));border-radius:var(--r12);padding:28px;color:#fff;display:flex;align-items:center;gap:22px;margin-bottom:18px}
+.pav{width:68px;height:68px;border-radius:50%;border:3px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;background:rgba(255,255,255,.18);flex-shrink:0}
+.pname{font-size:21px;font-weight:700}.prole{font-size:13px;opacity:.72;margin-top:3px}
+
+/* CONFIRM */
+.cfm{text-align:center;padding:14px 0 2px}
+.cfm-ic{width:58px;height:58px;background:var(--rl);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--r);margin:0 auto 14px}
+.cfm h3{font-size:16.5px;margin-bottom:6px}.cfm p{color:var(--tm);font-size:13px;line-height:1.6}
+
+/* DIVIDER */
+.dv{height:1px;background:var(--bd);margin:14px 0}
+
+/* REPORT STAT */
+.rs{background:#fff;border-radius:var(--r12);padding:18px;border:1px solid var(--bd);box-shadow:var(--sh)}
+.rs-l{font-size:11px;color:var(--tm);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.rs-v{font-size:30px;font-weight:800;margin-top:5px}
+.rs-s{font-size:11.5px;color:var(--tm);margin-top:3px}
+
+/* KANBAN */
+.kb-col{background:var(--bg);border-radius:var(--r12);padding:14px;min-height:300px}
+.kb-hd{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.kb-cards{display:flex;flex-direction:column;gap:9px}
+.kbc{background:#fff;border-radius:10px;padding:14px;box-shadow:var(--sh);border:1px solid var(--bd);cursor:pointer;transition:box-shadow .15s}
+.kbc:hover{box-shadow:var(--shm)}
+.kbt{font-weight:600;font-size:13.5px;margin-bottom:5px}
+.kbd{font-size:12px;color:var(--tm);line-height:1.5;margin-bottom:10px}
+.kbm{display:flex;align-items:center;gap:7px}
+.kb-empty{text-align:center;padding:28px 16px;color:var(--tm);font-size:12.5px;border:2px dashed var(--bd);border-radius:10px}
+
+/* DEPT */
+.pi{display:flex;align-items:center;justify-content:space-between;padding:13px 22px;border-bottom:1px solid var(--bd)}
+.pi:last-child{border-bottom:none}
+
+/* CHARTS */
+.chart-wrap{padding:20px 22px}
+.chart-legend{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:16px}
+.chart-legend-item{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--tm)}
+.chart-legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.bar-chart-bar{transition:height .5s cubic-bezier(.34,1.2,.64,1),y .5s cubic-bezier(.34,1.2,.64,1)}
+.donut-seg{transition:stroke-dashoffset .6s cubic-bezier(.34,1.2,.64,1)}
+@keyframes barGrow{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}
+@keyframes donutGrow{from{stroke-dasharray:0 1000}to{}}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth">
+  <div class="abox">
+    <div class="alogo">
+      <div class="alogo-ic"><?= ic('users',26) ?></div>
+      <h1 data-t="appName">HR System</h1>
+      <p data-t="appSub">Система управления персоналом</p>
+    </div>
+    <div class="atabs">
+      <button class="on" onclick="authTab('login')" data-t="login">Вход</button>
+      <button onclick="authTab('register')" data-t="register">Регистрация</button>
+    </div>
+    <div id="aerr" class="err"><span id="aerr-t"></span></div>
+
+    <div id="lform">
+      <div class="fg"><label data-t="username">Имя пользователя</label>
+        <div class="iw"><span class="ii">${IC.user}</span><input class="ic" type="text" id="lu" placeholder="username" autocomplete="username"></div></div>
+      <div class="fg"><label data-t="password">Пароль</label>
+        <div class="iw"><span class="ii">${IC.lock}</span><input class="ic" type="password" id="lp" placeholder="••••••••" autocomplete="current-password"></div></div>
+      <button class="btn bp bfull" onclick="doLogin()">${IC.login} <span data-t="loginBtn">Войти</span></button>
+    </div>
+
+    <div id="rform" style="display:none">
+      <div class="fr">
+        <div class="fg"><label data-t="firstName">Имя</label><input type="text" id="rf" placeholder="Иван"></div>
+        <div class="fg"><label data-t="lastName">Фамилия</label><input type="text" id="rl2" placeholder="Иванов"></div>
+      </div>
+      <div class="fg"><label data-t="username">Имя пользователя</label>
+        <div class="iw"><span class="ii">${IC.at}</span><input class="ic" type="text" id="ru" placeholder="username"></div></div>
+      <div class="fg"><label>Email</label>
+        <div class="iw"><span class="ii">${IC.mail}</span><input class="ic" type="email" id="re" placeholder="email@example.com"></div></div>
+      <div class="fg"><label data-t="password">Пароль</label>
+        <div class="iw"><span class="ii">${IC.lock}</span><input class="ic" type="password" id="rp" placeholder="min 6"></div></div>
+      <button class="btn bp bfull" onclick="doReg()">${IC.userPlus} <span data-t="registerBtn">Создать аккаунт</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+<div class="lay">
+
+  <!-- SIDEBAR -->
+  <aside class="sb">
+    <div class="sbh">
+      <div class="brand">
+        <div class="brand-ic">${IC.briefcase}</div>
+        <div><div class="brand-n">HR System</div><div class="brand-v">v2.0</div></div>
+      </div>
+    </div>
+    <nav class="sbnav">
+      <div class="ngl" data-t="main">ГЛАВНОЕ</div>
+      <div class="ni on" data-p="dashboard" onclick="go('dashboard')"><span class="nic">${IC.dashboard}</span><span data-t="dashboard">Дашборд</span></div>
+      <div class="ngl" data-t="personnel">ПЕРСОНАЛ</div>
+      <div class="ni" data-p="employees" onclick="go('employees')"><span class="nic">${IC.users}</span><span data-t="employees">Сотрудники</span></div>
+      <div class="ni" data-p="departments" onclick="go('departments')"><span class="nic">${IC.building}</span><span data-t="departments">Отделы</span></div>
+      <div class="ngl" data-t="work">РАБОТА</div>
+      <div class="ni" data-p="tasks" onclick="go('tasks')"><span class="nic">${IC.checkSq}</span><span data-t="tasks">Задачи</span><span class="nbadge" id="nb">0</span></div>
+      <div class="ni" data-p="kanban" onclick="go('kanban')"><span class="nic">${IC.kanban}</span><span data-t="kanban">Канбан</span></div>
+      <div class="ngl" data-t="analytics">АНАЛИТИКА</div>
+      <div class="ni" data-p="reports" onclick="go('reports')"><span class="nic">${IC.chart}</span><span data-t="reports">Отчёты</span></div>
+      <div class="ngl" data-t="system">СИСТЕМА</div>
+      <div class="ni" data-p="profile" onclick="go('profile')"><span class="nic">${IC.userCircle}</span><span data-t="profile">Профиль</span></div>
+    </nav>
+    <div class="sbf">
+      <div class="uc">
+        <div class="uav" id="uav">A</div>
+        <div class="uinfo"><div class="un" id="uname">User</div><div class="ur" data-t="admin">Администратор</div></div>
+        <button class="lbtn" onclick="logout()" title="Выйти">${IC.logout}</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topb">
+      <div class="ptitle" id="ptitle">Дашборд</div>
+      <div class="tbr">
+        <div class="lsw" id="lsw">
+          <button onclick="setLang('uz')">UZ</button>
+          <button onclick="setLang('ru')" class="on">RU</button>
+          <button onclick="setLang('en')">EN</button>
+        </div>
+      </div>
+    </header>
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page on" id="p-dashboard">
+        <div class="sg">
+          <div class="sc"><div class="si pu">${IC.users}</div><div><div class="sv" id="s-emp">0</div><div class="sl" data-t="employees">Сотрудников</div></div></div>
+          <div class="sc"><div class="si bl">${IC.clipboard}</div><div><div class="sv" id="s-tasks">0</div><div class="sl" data-t="totalTasks">Всего задач</div></div></div>
+          <div class="sc"><div class="si am">${IC.clock}</div><div><div class="sv" id="s-prog">0</div><div class="sl" data-t="inProgress">В работе</div></div></div>
+          <div class="sc"><div class="si gn">${IC.checkCircle}</div><div><div class="sv" id="s-done">0</div><div class="sl" data-t="done">Выполнено</div></div></div>
+        </div>
+        <div class="g2" style="margin-bottom:18px">
+          <div class="card">
+            <div class="ch"><div><div class="ct" data-t="recentEmps">Последние сотрудники</div><div class="cs" data-t="recentAdded">Недавно добавленные</div></div>
+            <button class="btn bg bs" onclick="go('employees')">${IC.arrowR} <span data-t="all">Все</span></button></div>
+            <div id="d-emps"></div>
+          </div>
+          <div class="card">
+            <div class="ch"><div><div class="ct" data-t="activeTasks">Активные задачи</div><div class="cs" data-t="inWorkNow">В работе прямо сейчас</div></div>
+            <button class="btn bg bs" onclick="go('tasks')">${IC.arrowR} <span data-t="all">Все</span></button></div>
+            <div id="d-tasks"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><div><div class="ct" data-t="taskStatus">Статус задач</div><div class="cs" data-t="distribution">Распределение по статусам</div></div></div>
+          <div style="padding:18px 22px" id="d-bars"></div>
+        </div>
+      </div>
+
+      <!-- EMPLOYEES -->
+      <div class="page" id="p-employees">
+        <div class="card">
+          <div class="ch">
+            <div><div class="ct" data-t="employees">Сотрудники</div><div class="cs" id="emp-lbl">—</div></div>
+            <div class="ca">
+              <div class="sw"><span class="si2">${IC.search}</span><input class="sinp" type="text" id="esearch" oninput="filterEmps()" data-ph="search"></div>
+              <button class="btn bp bs" onclick="openEmpModal()">${IC.plus} <span data-t="add">Добавить</span></button>
+            </div>
+          </div>
+          <div class="tw" id="emp-tw"><div class="ld"><div class="sp"></div></div></div>
+        </div>
+      </div>
+
+      <!-- DEPARTMENTS -->
+      <div class="page" id="p-departments">
+        <div class="g2">
+          <div class="card">
+            <div class="ch"><div><div class="ct" data-t="departments">Отделы</div><div class="cs" data-t="byPositions">По должностям</div></div></div>
+            <div id="dept-pos"></div>
+          </div>
+          <div class="card">
+            <div class="ch"><div><div class="ct" data-t="salaryStats">Зарплатная статистика</div></div></div>
+            <div style="padding:18px 22px" id="dept-sal"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TASKS -->
+      <div class="page" id="p-tasks">
+        <div class="card">
+          <div class="ch">
+            <div><div class="ct" data-t="tasks">Задачи</div><div class="cs" id="task-lbl">—</div></div>
+            <div class="ca fb">
+              <div class="sw"><span class="si2">${IC.search}</span><input class="sinp" type="text" id="tsearch" oninput="filterTasks()" data-ph="search"></div>
+              <select class="fsel" id="tf-st" onchange="filterTasks()" data-t-opt="statusOpts"></select>
+              <select class="fsel" id="tf-emp" onchange="filterTasks()"></select>
+              <button class="btn bp bs" onclick="openTaskModal()">${IC.plus} <span data-t="add">Добавить</span></button>
+            </div>
+          </div>
+          <div class="tw" id="task-tw"><div class="ld"><div class="sp"></div></div></div>
+        </div>
+      </div>
+
+      <!-- KANBAN -->
+      <div class="page" id="p-kanban">
+        <div class="g3" id="kanban"></div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="page" id="p-reports">
+        <div class="g3" style="margin-bottom:18px" id="rep-stats"></div>
+
+        <!-- CHARTS ROW -->
+        <div class="g2" style="margin-bottom:18px">
+          <div class="card">
+            <div class="ch">
+              <div><div class="ct" data-t="chartEmpPos">Xodimlar — lavozim bo'yicha</div><div class="cs" data-t="barChartSub">Miqdoriy taqqoslash</div></div>
+            </div>
+            <div class="chart-wrap" id="chart-bar"></div>
+          </div>
+          <div class="card">
+            <div class="ch">
+              <div><div class="ct" data-t="chartTaskStatus">Vazifalar holati</div><div class="cs" data-t="donutChartSub">Foizli taqsimot</div></div>
+            </div>
+            <div class="chart-wrap" id="chart-donut" style="display:flex;align-items:center;gap:28px;flex-wrap:wrap"></div>
+          </div>
+        </div>
+
+        <!-- SALARY BAR CHART -->
+        <div class="card" style="margin-bottom:18px">
+          <div class="ch">
+            <div><div class="ct" data-t="chartSalary">Maosh diagrammasi — lavozim bo'yicha</div><div class="cs" data-t="salaryChartSub">O'rtacha maosh taqqoslash</div></div>
+          </div>
+          <div class="chart-wrap" id="chart-salary"></div>
+        </div>
+
+        <div class="g2">
+          <div class="card"><div class="ch"><div class="ct" data-t="empByPos">Сотрудники по должностям</div></div><div id="rep-pos"></div></div>
+          <div class="card"><div class="ch"><div class="ct" data-t="tasksByEmp">Задачи по сотрудникам</div></div><div id="rep-tasks"></div></div>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div class="page" id="p-profile">
+        <div class="ph"><div class="pav" id="pav">A</div><div><div class="pname" id="pname">User</div><div class="prole" data-t="admin">Администратор системы</div></div></div>
+        <div class="g2">
+          <div class="card"><div class="ch"><div class="ct" data-t="accountInfo">Информация об аккаунте</div></div><div style="padding:18px 22px" id="prof-info"></div></div>
+          <div class="card"><div class="ch"><div class="ct" data-t="activity">Активность</div></div><div style="padding:18px 22px" id="prof-act"></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- MODALS -->
+<div class="mo" id="emp-mo">
+  <div class="mdl">
+    <div class="mh"><div><div class="mt" id="emp-mo-t" data-t="addEmployee">Добавить сотрудника</div><div class="mst" data-t="fillRequired">Заполните обязательные поля</div></div>
+    <button class="mx" onclick="cm('emp-mo')">${IC.x}</button></div>
+    <div class="mb">
+      <div id="emp-err" class="err"><span id="emp-err-t"></span></div>
+      <input type="hidden" id="eid">
+      <div class="fg c2"><label data-t="fullName">ФИО <span style="color:var(--r)">*</span></label>
+        <div class="iw"><span class="ii">${IC.user}</span><input class="ic" type="text" id="efn" data-ph="fullNamePh"></div></div>
+      <div class="fr">
+        <div class="fg"><label data-t="phone">Телефон <span style="color:var(--r)">*</span></label>
+          <div class="iw"><span class="ii">${IC.phone}</span><input class="ic" type="text" id="eph" placeholder="+998 90 000 00 00"></div></div>
+        <div class="fg"><label>Email <span style="color:var(--r)">*</span></label>
+          <div class="iw"><span class="ii">${IC.mail}</span><input class="ic" type="email" id="eem" placeholder="email@example.com"></div></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label data-t="position">Должность <span style="color:var(--r)">*</span></label>
+          <div class="iw"><span class="ii">${IC.briefcase}</span><input class="ic" type="text" id="epos" data-ph="positionPh"></div></div>
+        <div class="fg"><label data-t="salary">Зарплата (сум) <span style="color:var(--r)">*</span></label>
+          <div class="iw"><span class="ii">${IC.money}</span><input class="ic" type="number" id="esal" placeholder="5000000"></div></div>
+      </div>
+      <div class="fg"><label data-t="hireDate">Дата приёма <span style="color:var(--r)">*</span></label>
+        <div class="iw"><span class="ii">${IC.cal}</span><input class="ic" type="date" id="ehd"></div></div>
+      <div class="mf">
+        <button class="btn bg" onclick="cm('emp-mo')" data-t="cancel">Отмена</button>
+        <button class="btn bp" onclick="saveEmp()">${IC.save} <span data-t="save">Сохранить</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mo" id="task-mo">
+  <div class="mdl">
+    <div class="mh"><div><div class="mt" id="task-mo-t" data-t="createTask">Создать задачу</div><div class="mst" data-t="assignToEmp">Назначьте сотруднику</div></div>
+    <button class="mx" onclick="cm('task-mo')">${IC.x}</button></div>
+    <div class="mb">
+      <div id="task-err" class="err"><span id="task-err-t"></span></div>
+      <input type="hidden" id="tid">
+      <div class="fg"><label data-t="title">Название <span style="color:var(--r)">*</span></label>
+        <div class="iw"><span class="ii">${IC.file}</span><input class="ic" type="text" id="ttl" data-ph="taskTitlePh"></div></div>
+      <div class="fg"><label data-t="description">Описание</label>
+        <textarea id="tdesc" data-ph="taskDescPh"></textarea></div>
+      <div class="fr">
+        <div class="fg"><label data-t="status">Статус</label><select id="tst" data-t-opt="statusOpts"></select></div>
+        <div class="fg"><label data-t="deadline">Срок выполнения</label>
+          <div class="iw"><span class="ii">${IC.cal}</span><input class="ic" type="date" id="tdl"></div></div>
+      </div>
+      <div class="fg"><label data-t="assignTo">Назначить сотруднику</label><select id="temp"></select></div>
+      <div class="mf">
+        <button class="btn bg" onclick="cm('task-mo')" data-t="cancel">Отмена</button>
+        <button class="btn bp" onclick="saveTask()">${IC.save} <span data-t="save">Сохранить</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mo" id="del-mo">
+  <div class="mdl mdl-sm">
+    <div class="mb">
+      <div class="cfm">
+        <div class="cfm-ic">${IC.trash}</div>
+        <h3 id="del-t"></h3><p id="del-d"></p>
+      </div>
+      <div class="mf" style="margin-top:20px">
+        <button class="btn bg" onclick="cm('del-mo')" data-t="cancel">Отмена</button>
+        <button class="btn bd2" id="del-ok">${IC.trash} <span data-t="delete">Удалить</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tc" id="tc"></div>
+
+<script>
+// ── INLINE ICONS (no CDN scanning) ───────────────────────
+const IC = {
+  users:      `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  user:       `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  userPlus:   `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>`,
+  userCircle: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><circle cx="12" cy="12" r="10"/></svg>`,
+  lock:       `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+  at:         `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>`,
+  mail:       `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`,
+  phone:      `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.61 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
+  briefcase:  `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`,
+  money:      `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>`,
+  cal:        `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  file:       `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`,
+  search:     `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  plus:       `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  pencil:     `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+  trash:      `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`,
+  save:       `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>`,
+  x:          `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  arrowR:     `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`,
+  login:      `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>`,
+  logout:     `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+  dashboard:  `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>`,
+  building:   `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v8h4"/><path d="M18 9h2a2 2 0 0 1 2 2v11h-4"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>`,
+  checkSq:    `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
+  checkCircle:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+  kanban:     `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v11"/><path d="M12 5v6"/><path d="M18 5v14"/></svg>`,
+  chart:      `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+  clipboard:  `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>`,
+  clock:      `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  alertC:     `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+  checkOk:    `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+  xCircle:    `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`,
+  warn:       `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+};
+
+// ── TRANSLATIONS ──────────────────────────────────────────
+const LANGS = {
+  uz: {
+    appName:'HR Tizimi', appSub:'Xodimlar boshqaruv tizimi',
+    login:'Kirish', register:"Ro'yxatdan o'tish",
+    username:'Foydalanuvchi nomi', password:'Parol',
+    loginBtn:'Kirish', registerBtn:"Hisob yaratish",
+    firstName:'Ism', lastName:'Familiya',
+    main:'ASOSIY', personnel:'XODIMLAR', work:'ISH', analytics:'TAHLIL', system:'TIZIM',
+    dashboard:'Bosh sahifa', employees:'Xodimlar', departments:"Bo'limlar",
+    tasks:'Vazifalar', kanban:'Kanban', reports:"Hisobotlar", profile:'Profil',
+    admin:'Administrator',
+    recentEmps:"So'nggi xodimlar", recentAdded:"Yaqinda qo'shilgan",
+    activeTasks:'Faol vazifalar', inWorkNow:'Hozir bajarilmoqda',
+    taskStatus:'Vazifa holatlari', distribution:"Holatlar bo'yicha",
+    totalTasks:"Jami vazifalar", inProgress:'Bajarilmoqda', done:'Bajarildi',
+    add:"Qo'shish", search:'Qidirish', cancel:'Bekor qilish', save:'Saqlash', delete:"O'chirish",
+    byPositions:"Lavozimlar bo'yicha", salaryStats:'Maosh statistikasi',
+    fullName:"F.I.Sh", phone:'Telefon', position:'Lavozim', salary:"Maosh (so'm)",
+    hireDate:"Ishga kirgan sana", addEmployee:"Xodim qo'shish", fillRequired:"Majburiy maydonlarni to'ldiring",
+    editEmployee:'Xodimni tahrirlash',
+    createTask:'Vazifa yaratish', editTask:'Vazifani tahrirlash',
+    assignToEmp:"Xodimga tayinlash", title:'Sarlavha', description:'Tavsif',
+    status:'Holat', deadline:'Muddat', assignTo:'Xodim tayinlash',
+    accountInfo:'Hisob ma\'lumotlari', activity:'Faollik',
+    empByPos:"Xodimlar lavozim bo'yicha", tasksByEmp:"Xodimlar bo'yicha vazifalar",
+    allEmployees:"Barcha xodimlar", allStatuses:'Barcha holatlar',
+    notAssigned:"Tayinlanmagan", noData:"Ma'lumot yo'q",
+    deleteConfirm:"O'chirishni tasdiqlaysizmi?", cantUndo:"Bu amalni ortga qaytarib bo'lmaydi.",
+    empAdded:"Xodim qo'shildi", empUpdated:'Xodim yangilandi', empDeleted:"O'chirildi",
+    taskCreated:'Vazifa yaratildi', taskUpdated:'Vazifa yangilandi', taskDeleted:"O'chirildi",
+    invalidCreds:"Noto'g'ri login yoki parol", fillAll:"Barcha maydonlarni to'ldiring",
+    enterTitle:'Sarlavha kiriting', totalFot:"Umumiy maosh fondi",
+    avgSalary:"O'rtacha maosh", taskRate:'Bajarilish darajasi',
+    fullNamePh:'Karimov Alisher Botirovich', positionPh:'Frontend Developer',
+    taskTitlePh:'Vazifa nomi', taskDescPh:'Batafsil tavsif...',
+    totalEmp:"Jami xodimlar", totalTask:"Jami vazifalar",
+    doneTask:'Bajarilgan', inProgressTask:'Bajarilmoqda',
+    statusCreated:'Yaratildi', statusInProgress:'Bajarilmoqda', statusDone:'Bajarildi',
+    posCount:'nafar',
+    hireLabel:"Ishga kirgan", generalFot:"Umumiy FOT",
+    avgLabel:"O'rtacha", maxLabel:"Maksimal", deptCount:"Lavozimlar soni",
+    chartEmpPos:"Xodimlar — lavozim bo'yicha", barChartSub:"Miqdoriy taqqoslash",
+    chartTaskStatus:"Vazifalar holati", donutChartSub:"Foizli taqsimot",
+    chartSalary:"Maosh diagrammasi", salaryChartSub:"O'rtacha maosh taqqoslash",
+    people:'nafar', avgSalaryLabel:"O'rtacha maosh",
+  },
+  ru: {
+    appName:'HR System', appSub:'Система управления персоналом',
+    login:'Вход', register:'Регистрация',
+    username:'Имя пользователя', password:'Пароль',
+    loginBtn:'Войти', registerBtn:'Создать аккаунт',
+    firstName:'Имя', lastName:'Фамилия',
+    main:'ГЛАВНОЕ', personnel:'ПЕРСОНАЛ', work:'РАБОТА', analytics:'АНАЛИТИКА', system:'СИСТЕМА',
+    dashboard:'Дашборд', employees:'Сотрудники', departments:'Отделы',
+    tasks:'Задачи', kanban:'Канбан', reports:'Отчёты', profile:'Профиль',
+    admin:'Администратор',
+    recentEmps:'Последние сотрудники', recentAdded:'Недавно добавленные',
+    activeTasks:'Активные задачи', inWorkNow:'В работе прямо сейчас',
+    taskStatus:'Статус задач', distribution:'Распределение по статусам',
+    totalTasks:'Всего задач', inProgress:'В работе', done:'Выполнено',
+    add:'Добавить', search:'Поиск...', cancel:'Отмена', save:'Сохранить', delete:'Удалить',
+    byPositions:'По должностям', salaryStats:'Зарплатная статистика',
+    fullName:'ФИО', phone:'Телефон', position:'Должность', salary:'Зарплата (сум)',
+    hireDate:'Дата приёма', addEmployee:'Добавить сотрудника', fillRequired:'Заполните обязательные поля',
+    editEmployee:'Редактировать сотрудника',
+    createTask:'Создать задачу', editTask:'Редактировать задачу',
+    assignToEmp:'Назначьте сотруднику', title:'Название', description:'Описание',
+    status:'Статус', deadline:'Срок выполнения', assignTo:'Назначить сотруднику',
+    accountInfo:'Информация об аккаунте', activity:'Активность',
+    empByPos:'Сотрудники по должностям', tasksByEmp:'Задачи по сотрудникам',
+    allEmployees:'Все сотрудники', allStatuses:'Все статусы',
+    notAssigned:'Не назначена', noData:'Нет данных',
+    deleteConfirm:'Удалить?', cantUndo:'Это действие нельзя отменить.',
+    empAdded:'Сотрудник добавлен', empUpdated:'Сотрудник обновлён', empDeleted:'Удалён',
+    taskCreated:'Задача создана', taskUpdated:'Задача обновлена', taskDeleted:'Удалена',
+    invalidCreds:'Неверный логин или пароль', fillAll:'Заполните все поля',
+    enterTitle:'Введите название задачи', totalFot:'Общий ФОТ',
+    avgSalary:'Средняя зарплата', taskRate:'Выполнение задач',
+    fullNamePh:'Иванов Иван Иванович', positionPh:'Frontend Developer',
+    taskTitlePh:'Название задачи', taskDescPh:'Подробное описание...',
+    totalEmp:'Всего сотрудников', totalTask:'Всего задач',
+    doneTask:'Выполнено', inProgressTask:'В работе',
+    statusCreated:'Создана', statusInProgress:'В работе', statusDone:'Выполнена',
+    posCount:'чел.',
+    hireLabel:'Принят', generalFot:'Общий ФОТ',
+    avgLabel:'Средняя', maxLabel:'Максимальная', deptCount:'Должностей',
+    chartEmpPos:'Сотрудники по должностям', barChartSub:'Количественное сравнение',
+    chartTaskStatus:'Статус задач', donutChartSub:'Процентное распределение',
+    chartSalary:'Диаграмма зарплат', salaryChartSub:'Средняя зарплата по должностям',
+    people:'чел.', avgSalaryLabel:'Средняя зарплата',
+  },
+  en: {
+    appName:'HR System', appSub:'Personnel Management System',
+    login:'Login', register:'Register',
+    username:'Username', password:'Password',
+    loginBtn:'Sign In', registerBtn:'Create Account',
+    firstName:'First Name', lastName:'Last Name',
+    main:'MAIN', personnel:'PERSONNEL', work:'WORK', analytics:'ANALYTICS', system:'SYSTEM',
+    dashboard:'Dashboard', employees:'Employees', departments:'Departments',
+    tasks:'Tasks', kanban:'Kanban', reports:'Reports', profile:'Profile',
+    admin:'Administrator',
+    recentEmps:'Recent Employees', recentAdded:'Recently added',
+    activeTasks:'Active Tasks', inWorkNow:'Currently in progress',
+    taskStatus:'Task Status', distribution:'Distribution by status',
+    totalTasks:'Total Tasks', inProgress:'In Progress', done:'Completed',
+    add:'Add', search:'Search...', cancel:'Cancel', save:'Save', delete:'Delete',
+    byPositions:'By positions', salaryStats:'Salary Statistics',
+    fullName:'Full Name', phone:'Phone', position:'Position', salary:'Salary (UZS)',
+    hireDate:'Hire Date', addEmployee:'Add Employee', fillRequired:'Fill required fields',
+    editEmployee:'Edit Employee',
+    createTask:'Create Task', editTask:'Edit Task',
+    assignToEmp:'Assign to employee', title:'Title', description:'Description',
+    status:'Status', deadline:'Deadline', assignTo:'Assign to employee',
+    accountInfo:'Account Information', activity:'Activity',
+    empByPos:'Employees by Position', tasksByEmp:'Tasks by Employee',
+    allEmployees:'All Employees', allStatuses:'All Statuses',
+    notAssigned:'Unassigned', noData:'No data',
+    deleteConfirm:'Delete?', cantUndo:'This action cannot be undone.',
+    empAdded:'Employee added', empUpdated:'Employee updated', empDeleted:'Deleted',
+    taskCreated:'Task created', taskUpdated:'Task updated', taskDeleted:'Deleted',
+    invalidCreds:'Invalid username or password', fillAll:'Please fill all fields',
+    enterTitle:'Enter task title', totalFot:'Total Payroll',
+    avgSalary:'Average Salary', taskRate:'Task Completion',
+    fullNamePh:'John Smith', positionPh:'Frontend Developer',
+    taskTitlePh:'Task title', taskDescPh:'Detailed description...',
+    totalEmp:'Total Employees', totalTask:'Total Tasks',
+    doneTask:'Completed', inProgressTask:'In Progress',
+    statusCreated:'Created', statusInProgress:'In Progress', statusDone:'Done',
+    posCount:'people',
+    hireLabel:'Hired', generalFot:'Total Payroll',
+    avgLabel:'Average', maxLabel:'Maximum', deptCount:'Positions',
+    chartEmpPos:'Employees by Position', barChartSub:'Quantity comparison',
+    chartTaskStatus:'Task Status', donutChartSub:'Percentage breakdown',
+    chartSalary:'Salary Chart', salaryChartSub:'Average salary by position',
+    people:'people', avgSalaryLabel:'Average salary',
+  }
+};
+
+let lang = localStorage.getItem('hr_lang') || 'ru';
+let T = LANGS[lang];
+
+function setLang(l) {
+  lang = l; T = LANGS[l];
+  localStorage.setItem('hr_lang', l);
+  document.querySelectorAll('.lsw button').forEach((b,i)=>b.classList.toggle('on',['uz','ru','en'][i]===l));
+  applyTranslations();
+  if (currentPage) renderPage(currentPage);
+}
+
+function applyTranslations() {
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const k = el.getAttribute('data-t');
+    if (T[k] !== undefined) el.textContent = T[k];
+  });
+  document.querySelectorAll('[data-ph]').forEach(el => {
+    const k = el.getAttribute('data-ph');
+    if (T[k] !== undefined) el.placeholder = T[k];
+  });
+  document.querySelectorAll('[data-t-opt="statusOpts"]').forEach(sel => {
+    const cur = sel.value;
+    sel.innerHTML = `<option value="">${T.allStatuses}</option>
+      <option value="created">${T.statusCreated}</option>
+      <option value="in_progress">${T.statusInProgress}</option>
+      <option value="done">${T.statusDone}</option>`;
+    if (cur) sel.value = cur;
+  });
+  if (document.getElementById('ptitle')) {
+    document.getElementById('ptitle').textContent = T[currentPage] || '';
+  }
+  if (document.getElementById('uname')) {
+    document.querySelectorAll('.ur').forEach(el => el.textContent = T.admin);
+  }
+}
+
+// ── API + CACHE ───────────────────────────────────────────
+const API = '/api';
+let token = localStorage.getItem('hr_token');
+let currentUser = null;
+let cache = { emps: null, tasks: null };
+
+function api(path, opts = {}) {
+  const h = { 'Content-Type': 'application/json' };
+  if (token) h['Authorization'] = `Bearer ${token}`;
+  return fetch(API + path, { headers: h, ...opts }).then(async r => {
+    if (r.status === 401) { logout(); throw new Error('unauth'); }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw d;
+    return d;
+  });
+}
+
+async function getEmps(force=false) {
+  if (!force && cache.emps) return cache.emps;
+  cache.emps = await api('/employees/');
+  return cache.emps;
+}
+
+async function getTasks(force=false) {
+  if (!force && cache.tasks) return cache.tasks;
+  cache.tasks = await api('/tasks/');
+  return cache.tasks;
+}
+
+// ── HELPERS ───────────────────────────────────────────────
+const PAL=['#6366f1','#8b5cf6','#ec4899','#f59e0b','#10b981','#3b82f6','#ef4444','#14b8a6','#f97316'];
+function aC(n){let h=0;for(let c of n)h=(h*31+c.charCodeAt(0))&0xffffffff;return PAL[Math.abs(h)%PAL.length]}
+function ini(n){return n.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?'}
+function fmtD(d){if(!d)return '—';return new Date(d).toLocaleDateString('ru-RU')}
+function fmtS(n){return Number(n).toLocaleString('ru-RU')+' '+( lang==='uz'?'so\'m':lang==='en'?'UZS':'сум')}
+function stBadge(s){return `<span class="badge bd-${s[0]==='c'?'c':s[0]==='i'?'i':'d'}"><span class="dot"></span>${T['status'+s[0].toUpperCase()+s.slice(1).replace('_','')]||s}</span>`}
+
+const stKey = s => s==='created'?'statusCreated':s==='in_progress'?'statusInProgress':'statusDone';
+function SL(s){return T[stKey(s)]||s}
+
+// ── TOAST ─────────────────────────────────────────────────
+function toast(msg, type='ok'){
+  const ic = type==='ok'?IC.checkOk:type==='er'?IC.xCircle:IC.warn;
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=`<span class="tic">${ic}</span><span>${msg}</span>`;
+  document.getElementById('tc').appendChild(el);
+  setTimeout(()=>el.remove(),3200);
+}
+
+// ── MODAL ─────────────────────────────────────────────────
+function om(id){document.getElementById(id).classList.add('on')}
+function cm(id){document.getElementById(id).classList.remove('on')}
+document.querySelectorAll('.mo').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('on')}));
+
+// ── ERR ───────────────────────────────────────────────────
+function showE(id,msg){const el=document.getElementById(id);const t=document.getElementById(id+'-t');if(t)t.textContent=msg;else el.textContent=msg;el.style.display='flex'}
+function hideE(id){document.getElementById(id).style.display='none'}
+
+// ── AUTH ──────────────────────────────────────────────────
+function authTab(tab){
+  document.querySelectorAll('.atabs button').forEach((b,i)=>b.classList.toggle('on',(tab==='login'&&i===0)||(tab==='register'&&i===1)));
+  document.getElementById('lform').style.display=tab==='login'?'':'none';
+  document.getElementById('rform').style.display=tab==='register'?'':'none';
+  hideE('aerr');
+}
+
+async function doLogin(){
+  hideE('aerr');
+  const u=document.getElementById('lu').value.trim();
+  const p=document.getElementById('lp').value;
+  if(!u||!p){showE('aerr',T.fillAll);return}
+  try{
+    const d=await api('/auth/login/',{method:'POST',body:JSON.stringify({username:u,password:p})});
+    token=d.tokens.access;localStorage.setItem('hr_token',token);currentUser=d.user;enterApp();
+  }catch(e){showE('aerr',e.detail||T.invalidCreds)}
+}
+
+async function doReg(){
+  hideE('aerr');
+  const b={first_name:document.getElementById('rf').value.trim(),last_name:document.getElementById('rl2').value.trim(),
+    username:document.getElementById('ru').value.trim(),email:document.getElementById('re').value.trim(),
+    password:document.getElementById('rp').value};
+  if(!b.username||!b.password){showE('aerr',T.fillAll);return}
+  try{
+    const d=await api('/auth/register/',{method:'POST',body:JSON.stringify(b)});
+    token=d.tokens.access;localStorage.setItem('hr_token',token);currentUser=d.user;enterApp();
+  }catch(e){showE('aerr',Object.values(e).flat().join(', ')||'Error')}
+}
+
+function logout(){
+  token=null;currentUser=null;cache={emps:null,tasks:null};
+  localStorage.removeItem('hr_token');
+  document.getElementById('auth').style.display='flex';
+  document.getElementById('app').style.display='none';
+}
+
+function enterApp(){
+  document.getElementById('auth').style.display='none';
+  document.getElementById('app').style.display='flex';
+  const name=[currentUser.first_name,currentUser.last_name].filter(Boolean).join(' ')||currentUser.username;
+  document.getElementById('uname').textContent=name;
+  document.getElementById('pname').textContent=name;
+  const av=document.getElementById('uav');av.textContent=ini(name);av.style.background=aC(name);
+  document.getElementById('pav').textContent=ini(name);
+  applyTranslations();
+  go('dashboard');
+}
+
+// ── NAVIGATION ────────────────────────────────────────────
+let currentPage='dashboard';
+
+function go(p){
+  document.querySelectorAll('.ni').forEach(el=>el.classList.toggle('on',el.dataset.p===p));
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('on'));
+  document.getElementById('p-'+p).classList.add('on');
+  document.getElementById('ptitle').textContent=T[p]||p;
+  currentPage=p;
+  renderPage(p);
+}
+
+function renderPage(p){
+  if(p==='dashboard')   pgDash();
+  else if(p==='employees')   pgEmps();
+  else if(p==='departments') pgDepts();
+  else if(p==='tasks')  pgTasks();
+  else if(p==='kanban') pgKanban();
+  else if(p==='reports')pgReports();
+  else if(p==='profile')pgProfile();
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────
+async function pgDash(){
+  const [emps,tasks]=await Promise.all([getEmps(),getTasks()]);
+  document.getElementById('s-emp').textContent=emps.length;
+  document.getElementById('s-tasks').textContent=tasks.length;
+  const ip=tasks.filter(t=>t.status==='in_progress').length;
+  const dn=tasks.filter(t=>t.status==='done').length;
+  document.getElementById('s-prog').textContent=ip;
+  document.getElementById('s-done').textContent=dn;
+  document.getElementById('nb').textContent=tasks.filter(t=>t.status!=='done').length;
+
+  document.getElementById('d-emps').innerHTML=emps.length
+    ?emps.slice(0,5).map(e=>`<div style="display:flex;align-items:center;gap:10px;padding:11px 20px;border-bottom:1px solid var(--bd)">
+      <div class="av" style="background:${aC(e.full_name)}">${ini(e.full_name)}</div>
+      <div style="flex:1"><div style="font-weight:600;font-size:13.5px">${e.full_name}</div><div style="font-size:11.5px;color:var(--tm)">${e.position}</div></div>
+      <div class="salary" style="font-size:13px">${fmtS(e.salary)}</div></div>`).join('')
+    :`<div class="emp"><div class="emp-ic">${IC.users}</div><p>${T.noData}</p></div>`;
+
+  const at=tasks.filter(t=>t.status==='in_progress').slice(0,5);
+  document.getElementById('d-tasks').innerHTML=at.length
+    ?at.map(t=>`<div style="display:flex;align-items:center;gap:10px;padding:11px 20px;border-bottom:1px solid var(--bd)">
+      <div style="flex:1"><div style="font-weight:600;font-size:13.5px">${t.title}</div><div style="font-size:11.5px;color:var(--tm)">${t.employee_detail?t.employee_detail.full_name:T.notAssigned}</div></div>
+      ${stBadge(t.status)}</div>`).join('')
+    :`<div class="emp"><div class="emp-ic">${IC.checkSq}</div><p>${T.noData}</p></div>`;
+
+  const tot=tasks.length||1;
+  const cr=tasks.filter(t=>t.status==='created').length;
+  // Bar chart on dashboard: task status distribution
+  document.getElementById('d-bars').innerHTML = barChart([
+    {l:T.statusCreated,    v:cr, c:'#6366f1'},
+    {l:T.statusInProgress, v:ip, c:'#f59e0b'},
+    {l:T.statusDone,       v:dn, c:'#10b981'},
+  ], {w:460, h:160});
+}
+
+// ── EMPLOYEES ─────────────────────────────────────────────
+async function pgEmps(){
+  document.getElementById('emp-tw').innerHTML='<div class="ld"><div class="sp"></div></div>';
+  document.getElementById('esearch').value='';
+  const emps=await getEmps(true);
+  renderEmps(emps);
+}
+
+function filterEmps(){
+  const q=document.getElementById('esearch').value.toLowerCase();
+  if(!cache.emps)return;
+  renderEmps(cache.emps.filter(e=>e.full_name.toLowerCase().includes(q)||e.email.toLowerCase().includes(q)||e.position.toLowerCase().includes(q)));
+}
+
+function renderEmps(list){
+  document.getElementById('emp-lbl').textContent=`${list.length} ${T.employees.toLowerCase()}`;
+  document.getElementById('emp-tw').innerHTML=list.length?`
+    <table><thead><tr>
+      <th>${T.fullName}</th><th>${T.phone}</th><th>${T.position}</th>
+      <th>${T.salary}</th><th>${T.hireDate}</th><th>${T.tasks}</th><th></th>
+    </tr></thead><tbody>
+    ${list.map(e=>`<tr>
+      <td><div class="cav"><div class="av" style="background:${aC(e.full_name)}">${ini(e.full_name)}</div>
+        <div><div class="cn">${e.full_name}</div><div class="csb">${e.email}</div></div></div></td>
+      <td style="color:var(--tm);font-size:13px">${e.phone}</td>
+      <td><span class="chip">${e.position}</span></td>
+      <td><span class="salary">${fmtS(e.salary)}</span></td>
+      <td style="font-size:13px;color:var(--tm)">${fmtD(e.hire_date)}</td>
+      <td><span class="badge bd-p">${e.task_count||0}</span></td>
+      <td><div class="ra">
+        <button class="btn bo bs bi" onclick="editEmp(${e.id})">${IC.pencil}</button>
+        <button class="btn bg bs bi" onclick="delEmpConfirm(${e.id},'${e.full_name.replace(/'/g,"\\'")}')">${IC.trash}</button>
+      </div></td></tr>`).join('')}
+    </tbody></table>`
+    :`<div class="emp"><div class="emp-ic">${IC.users}</div><p>${T.noData}</p></div>`;
+}
+
+function openEmpModal(e=null){
+  document.getElementById('emp-mo-t').textContent=e?T.editEmployee:T.addEmployee;
+  document.getElementById('eid').value=e?e.id:'';
+  document.getElementById('efn').value=e?e.full_name:'';
+  document.getElementById('eph').value=e?e.phone:'';
+  document.getElementById('eem').value=e?e.email:'';
+  document.getElementById('epos').value=e?e.position:'';
+  document.getElementById('esal').value=e?e.salary:'';
+  document.getElementById('ehd').value=e?e.hire_date:'';
+  hideE('emp-err');om('emp-mo');
+}
+
+function editEmp(id){const e=cache.emps&&cache.emps.find(x=>x.id===id);if(e)openEmpModal(e)}
+
+async function saveEmp(){
+  hideE('emp-err');
+  const id=document.getElementById('eid').value;
+  const b={full_name:document.getElementById('efn').value.trim(),phone:document.getElementById('eph').value.trim(),
+    email:document.getElementById('eem').value.trim(),position:document.getElementById('epos').value.trim(),
+    salary:document.getElementById('esal').value,hire_date:document.getElementById('ehd').value};
+  if(!b.full_name||!b.email||!b.position||!b.salary||!b.hire_date){showE('emp-err',T.fillAll);return}
+  try{
+    if(id)await api(`/employees/${id}/`,{method:'PUT',body:JSON.stringify(b)});
+    else await api('/employees/',{method:'POST',body:JSON.stringify(b)});
+    cache.emps=null;cm('emp-mo');toast(id?T.empUpdated:T.empAdded);pgEmps();
+  }catch(e){showE('emp-err',Object.values(e).flat().join(', ')||'Error')}
+}
+
+function delEmpConfirm(id,name){
+  document.getElementById('del-t').textContent=T.deleteConfirm;
+  document.getElementById('del-d').textContent=`"${name}" — ${T.cantUndo}`;
+  document.getElementById('del-ok').onclick=async()=>{
+    await api(`/employees/${id}/`,{method:'DELETE'});
+    cache.emps=null;cache.tasks=null;cm('del-mo');toast(T.empDeleted,'er');pgEmps();
+  };om('del-mo');
+}
+
+// ── DEPARTMENTS ───────────────────────────────────────────
+async function pgDepts(){
+  const emps=await getEmps();
+  const pm={};
+  emps.forEach(e=>{if(!pm[e.position])pm[e.position]={c:0,s:0};pm[e.position].c++;pm[e.position].s+=parseFloat(e.salary)});
+  const sorted=Object.entries(pm).sort((a,b)=>b[1].c-a[1].c);
+  const tot=emps.length||1;
+
+  document.getElementById('dept-pos').innerHTML=sorted.length?sorted.map(([pos,i])=>`
+    <div class="pi"><div style="flex:1">
+      <div style="font-weight:600;font-size:13.5px">${pos}</div>
+      <div style="font-size:11.5px;color:var(--tm);margin-top:1px">${i.c} ${T.posCount}</div>
+      <div class="pb" style="margin-top:7px"><div class="pf" style="width:${Math.round(i.c/tot*100)}%;background:var(--p)"></div></div>
+    </div><div style="text-align:right;margin-left:16px">
+      <div class="salary" style="font-size:13px">${fmtS(i.s)}</div>
+      <div style="font-size:11px;color:var(--tm)">${T.generalFot}</div></div></div>`).join('')
+    :`<div class="emp"><div class="emp-ic">${IC.building}</div><p>${T.noData}</p></div>`;
+
+  const ts=emps.reduce((s,e)=>s+parseFloat(e.salary),0);
+  const avg=emps.length?ts/emps.length:0;
+  const mx=emps.length?Math.max(...emps.map(e=>parseFloat(e.salary))):0;
+  document.getElementById('dept-sal').innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:16px">
+      ${[['generalFot',ts,'var(--g)'],['avgSalary',avg,'var(--tx)'],['maxLabel',mx,'var(--p)']].map(([k,v,c])=>`
+        <div><div style="font-size:11px;color:var(--tm);font-weight:700;text-transform:uppercase;letter-spacing:.5px">${T[k]}</div>
+          <div style="font-size:23px;font-weight:800;color:${c};margin-top:5px">${fmtS(v)}</div></div>
+        <div class="dv"></div>`).join('')}
+      <div><div style="font-size:11px;color:var(--tm);font-weight:700;text-transform:uppercase;letter-spacing:.5px">${T.deptCount}</div>
+        <div style="font-size:23px;font-weight:800;margin-top:5px">${sorted.length}</div></div>
+    </div>`;
+}
+
+// ── TASKS ─────────────────────────────────────────────────
+async function pgTasks(){
+  document.getElementById('task-tw').innerHTML='<div class="ld"><div class="sp"></div></div>';
+  document.getElementById('tsearch').value='';
+  applyTranslations();
+  const [tasks,emps]=await Promise.all([getTasks(true),getEmps()]);
+  const sel=document.getElementById('tf-emp');
+  sel.innerHTML=`<option value="">${T.allEmployees}</option>`+emps.map(e=>`<option value="${e.id}">${e.full_name}</option>`).join('');
+  document.getElementById('tf-st').value='';sel.value='';
+  renderTasks(tasks);
+}
+
+function filterTasks(){
+  if(!cache.tasks)return;
+  const q=document.getElementById('tsearch').value.toLowerCase();
+  const st=document.getElementById('tf-st').value;
+  const eid=document.getElementById('tf-emp').value;
+  renderTasks(cache.tasks.filter(t=>
+    (!q||t.title.toLowerCase().includes(q)||(t.description||'').toLowerCase().includes(q))&&
+    (!st||t.status===st)&&(!eid||String(t.employee)===eid)));
+}
+
+function renderTasks(list){
+  document.getElementById('task-lbl').textContent=`${list.length} ${T.tasks.toLowerCase()}`;
+  document.getElementById('task-tw').innerHTML=list.length?`
+    <table><thead><tr>
+      <th>${T.title}</th><th>${T.status}</th><th>${T.employees}</th>
+      <th>${T.deadline}</th><th></th>
+    </tr></thead><tbody>
+    ${list.map(t=>`<tr>
+      <td style="max-width:250px"><div class="cn">${t.title}</div>
+        ${t.description?`<div class="csb" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px">${t.description}</div>`:''}</td>
+      <td>${stBadge(t.status)}</td>
+      <td>${t.employee_detail
+        ?`<div class="cav"><div class="av avsm" style="background:${aC(t.employee_detail.full_name)}">${ini(t.employee_detail.full_name)}</div><span style="font-size:13px">${t.employee_detail.full_name}</span></div>`
+        :`<span style="color:var(--tm);font-size:13px">${T.notAssigned}</span>`}</td>
+      <td style="font-size:13px;color:${t.deadline&&new Date(t.deadline)<new Date()&&t.status!=='done'?'var(--r)':'var(--tm)'}">${fmtD(t.deadline)}</td>
+      <td><div class="ra">
+        <button class="btn bo bs bi" onclick="editTask(${t.id})">${IC.pencil}</button>
+        <button class="btn bg bs bi" onclick="delTaskConfirm(${t.id},'${t.title.replace(/'/g,"\\'")}')">${IC.trash}</button>
+      </div></td></tr>`).join('')}
+    </tbody></table>`
+    :`<div class="emp"><div class="emp-ic">${IC.checkSq}</div><p>${T.noData}</p></div>`;
+}
+
+function openTaskModal(task=null){
+  document.getElementById('task-mo-t').textContent=task?T.editTask:T.createTask;
+  document.getElementById('tid').value=task?task.id:'';
+  document.getElementById('ttl').value=task?task.title:'';
+  document.getElementById('tdesc').value=task?task.description:'';
+  document.getElementById('tdl').value=task?(task.deadline||''):'';
+  applyTranslations();
+  document.getElementById('tst').value=task?task.status:'created';
+  const sel=document.getElementById('temp');
+  sel.innerHTML=`<option value="">— ${T.notAssigned} —</option>`+(cache.emps||[]).map(e=>`<option value="${e.id}">${e.full_name}</option>`).join('');
+  sel.value=task?(task.employee||''):'';
+  hideE('task-err');om('task-mo');
+}
+
+function editTask(id){const t=cache.tasks&&cache.tasks.find(x=>x.id===id);if(t)openTaskModal(t)}
+
+async function saveTask(){
+  hideE('task-err');
+  const id=document.getElementById('tid').value;
+  const ev=document.getElementById('temp').value;
+  const b={title:document.getElementById('ttl').value.trim(),description:document.getElementById('tdesc').value.trim(),
+    status:document.getElementById('tst').value,employee:ev?parseInt(ev):null,
+    deadline:document.getElementById('tdl').value||null};
+  if(!b.title){showE('task-err',T.enterTitle);return}
+  try{
+    if(id)await api(`/tasks/${id}/`,{method:'PUT',body:JSON.stringify(b)});
+    else await api('/tasks/',{method:'POST',body:JSON.stringify(b)});
+    cache.tasks=null;cm('task-mo');toast(id?T.taskUpdated:T.taskCreated);pgTasks();
+  }catch(e){showE('task-err',Object.values(e).flat().join(', ')||'Error')}
+}
+
+function delTaskConfirm(id,title){
+  document.getElementById('del-t').textContent=T.deleteConfirm;
+  document.getElementById('del-d').textContent=`"${title}" — ${T.cantUndo}`;
+  document.getElementById('del-ok').onclick=async()=>{
+    await api(`/tasks/${id}/`,{method:'DELETE'});
+    cache.tasks=null;cm('del-mo');toast(T.taskDeleted,'er');pgTasks();
+  };om('del-mo');
+}
+
+// ── KANBAN ────────────────────────────────────────────────
+async function pgKanban(){
+  const tasks=await getTasks();
+  const cols=[
+    {s:'created',   lbl:T.statusCreated,   c:'#6366f1',bg:'#e0e7ff'},
+    {s:'in_progress',lbl:T.statusInProgress,c:'#d97706',bg:'#fef3c7'},
+    {s:'done',      lbl:T.statusDone,      c:'#059669',bg:'#d1fae5'},
+  ];
+  document.getElementById('kanban').innerHTML=cols.map(col=>{
+    const ct=tasks.filter(t=>t.status===col.s);
+    return `<div class="kb-col">
+      <div class="kb-hd"><div style="width:10px;height:10px;border-radius:50%;background:${col.c}"></div>
+        <span style="font-weight:700;font-size:13.5px">${col.lbl}</span>
+        <span style="background:${col.bg};color:${col.c};border-radius:20px;padding:2px 9px;font-size:11.5px;font-weight:700;margin-left:auto">${ct.length}</span></div>
+      <div class="kb-cards">${ct.length?ct.map(t=>`
+        <div class="kbc" onclick="editTask(${t.id})">
+          <div class="kbt">${t.title}</div>
+          ${t.description?`<div class="kbd">${t.description.substring(0,72)}${t.description.length>72?'...':''}</div>`:''}
+          <div class="kbm">${t.employee_detail
+            ?`<div class="av avsm" style="background:${aC(t.employee_detail.full_name)}">${ini(t.employee_detail.full_name)}</div>
+               <span style="font-size:12px;color:var(--tm)">${t.employee_detail.full_name}</span>`
+            :`<span style="font-size:12px;color:var(--tm)">${T.notAssigned}</span>`}
+          ${t.deadline?`<span style="margin-left:auto;font-size:11px;color:${new Date(t.deadline)<new Date()?'var(--r)':'var(--tm)'}">${IC.cal} ${fmtD(t.deadline)}</span>`:''}</div>
+        </div>`).join('')
+        :`<div class="kb-empty">${T.noData}</div>`}</div></div>`;
+  }).join('');
+}
+
+// ── CHART HELPERS ────────────────────────────────────────
+function barChart(items, {w=520,h=200,animate=true}={}){
+  if(!items.length) return `<div class="emp"><p>${T.noData}</p></div>`;
+  const pad={t:16,r:16,b:56,l:46};
+  const cw=w-pad.l-pad.r, ch=h-pad.t-pad.b;
+  const max=Math.max(...items.map(i=>i.v),1);
+  const bw=Math.max(12, Math.floor(cw/items.length)-8);
+  const gap=(cw-bw*items.length)/(items.length+1);
+
+  // Y grid lines (4 lines)
+  let gridLines='', yLabels='';
+  for(let i=0;i<=4;i++){
+    const y=pad.t+ch*(1-i/4);
+    const val=Math.round(max*i/4);
+    gridLines+=`<line x1="${pad.l}" y1="${y}" x2="${pad.l+cw}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+    yLabels+=`<text x="${pad.l-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#94a3b8">${val>=1000?Math.round(val/1000)+'k':val}</text>`;
+  }
+
+  // Bars + x labels
+  let bars='', xLabels='';
+  items.forEach((item,i)=>{
+    const x=pad.l+gap*(i+1)+bw*i;
+    const bh=Math.max(4, (item.v/max)*ch);
+    const y=pad.t+ch-bh;
+    const mid=x+bw/2;
+    bars+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="${item.c}" opacity=".9"
+      style="${animate?`animation:barGrow .5s ease ${i*0.07}s both`:''}">
+      <title>${item.l}: ${item.v}</title></rect>
+      <text x="${mid}" y="${y-5}" text-anchor="middle" font-size="11" font-weight="700" fill="${item.c}">${item.v}</text>`;
+    const label=item.l.length>10?item.l.substring(0,9)+'…':item.l;
+    xLabels+=`<text x="${mid}" y="${h-8}" text-anchor="middle" font-size="11" fill="#64748b">${label}</text>`;
+  });
+
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="overflow:visible">
+    ${gridLines}
+    <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${pad.t+ch}" stroke="#e2e8f0" stroke-width="1.5"/>
+    ${yLabels}${bars}${xLabels}
+  </svg>`;
+}
+
+function donutChart(items, size=160){
+  const total=items.reduce((s,i)=>s+i.v,0)||1;
+  const r=54, cx=size/2, cy=size/2;
+  const circ=2*Math.PI*r;
+  let offset=0;
+  let segs='';
+  items.forEach((item,idx)=>{
+    const pct=item.v/total;
+    const dash=pct*circ;
+    segs+=`<circle cx="${cx}" cy="${cy}" r="${r}"
+      fill="none" stroke="${item.c}" stroke-width="22"
+      stroke-dasharray="${dash} ${circ}"
+      stroke-dashoffset="${-offset}"
+      stroke-linecap="butt"
+      style="animation:donutGrow .6s ease ${idx*0.12}s both"
+      transform="rotate(-90 ${cx} ${cy})">
+      <title>${item.l}: ${item.v} (${Math.round(pct*100)}%)</title></circle>`;
+    offset+=dash;
+  });
+  const legend=items.map(i=>`
+    <div class="chart-legend-item">
+      <div class="chart-legend-dot" style="background:${i.c}"></div>
+      <span>${i.l}</span>
+      <strong style="color:var(--tx);margin-left:2px">${i.v}</strong>
+    </div>`).join('');
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" style="flex-shrink:0">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f1f5f9" stroke-width="22"/>
+    ${segs}
+    <text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">${total}</text>
+    <text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="11" fill="#64748b">${T.tasks||'Tasks'}</text>
+  </svg>
+  <div class="chart-legend" style="flex:1">${legend}</div>`;
+}
+
+function lineChart(items, {w=520,h=180}={}){
+  if(items.length<2) return barChart(items,{w,h});
+  const pad={t:20,r:20,b:48,l:52};
+  const cw=w-pad.l-pad.r, ch=h-pad.t-pad.b;
+  const max=Math.max(...items.map(i=>i.v),1);
+  const step=cw/(items.length-1);
+
+  let gridLines='',yLabels='';
+  for(let i=0;i<=4;i++){
+    const y=pad.t+ch*(1-i/4);
+    const val=Math.round(max*i/4);
+    gridLines+=`<line x1="${pad.l}" y1="${y}" x2="${pad.l+cw}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+    yLabels+=`<text x="${pad.l-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#94a3b8">${val>=1000?Math.round(val/1000)+'k':val}</text>`;
+  }
+
+  const pts=items.map((item,i)=>{
+    const x=pad.l+i*step;
+    const y=pad.t+ch*(1-item.v/max);
+    return {x,y,item};
+  });
+
+  // Area fill
+  const pathD='M'+pts.map(p=>`${p.x},${p.y}`).join(' L');
+  const areaD=`${pathD} L${pts[pts.length-1].x},${pad.t+ch} L${pts[0].x},${pad.t+ch} Z`;
+
+  // Dots + x-labels
+  let dots='',xLabels='';
+  pts.forEach(({x,y,item},i)=>{
+    dots+=`<circle cx="${x}" cy="${y}" r="5" fill="${item.c||'#6366f1'}" stroke="#fff" stroke-width="2">
+      <title>${item.l}: ${item.v}</title></circle>
+      <text x="${x}" y="${y-10}" text-anchor="middle" font-size="10" font-weight="700" fill="${item.c||'#6366f1'}">${item.v}</text>`;
+    const lbl=item.l.length>8?item.l.substring(0,7)+'…':item.l;
+    xLabels+=`<text x="${x}" y="${h-6}" text-anchor="middle" font-size="10.5" fill="#64748b">${lbl}</text>`;
+  });
+
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="overflow:visible">
+    <defs>
+      <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#6366f1" stop-opacity=".18"/>
+        <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${gridLines}
+    <path d="${areaD}" fill="url(#lineGrad)"/>
+    <path d="${pathD}" fill="none" stroke="#6366f1" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${yLabels}${dots}${xLabels}
+  </svg>`;
+}
+
+// ── REPORTS ───────────────────────────────────────────────
+async function pgReports(){
+  const [emps,tasks]=await Promise.all([getEmps(),getTasks()]);
+  const ts=emps.reduce((s,e)=>s+parseFloat(e.salary),0);
+  const avg=emps.length?ts/emps.length:0;
+  const dr=tasks.length?Math.round(tasks.filter(t=>t.status==='done').length/tasks.length*100):0;
+  document.getElementById('rep-stats').innerHTML=`
+    <div class="rs"><div class="rs-l">${T.totalFot}</div><div class="rs-v" style="color:var(--g)">${fmtS(ts)}</div><div class="rs-s">${emps.length} ${T.employees.toLowerCase()}</div></div>
+    <div class="rs"><div class="rs-l">${T.avgSalary}</div><div class="rs-v">${fmtS(avg)}</div></div>
+    <div class="rs"><div class="rs-l">${T.taskRate}</div><div class="rs-v" style="color:var(--p)">${dr}%</div><div class="rs-s">${tasks.filter(t=>t.status==='done').length} / ${tasks.length}</div></div>`;
+
+  // ── Position counts bar chart
+  const pm={};emps.forEach(e=>{pm[e.position]=(pm[e.position]||0)+1});
+  const ps=Object.entries(pm).sort((a,b)=>b[1]-a[1]);
+  const barColors=['#6366f1','#8b5cf6','#ec4899','#f59e0b','#10b981','#3b82f6','#ef4444','#14b8a6'];
+  document.getElementById('chart-bar').innerHTML = barChart(
+    ps.slice(0,8).map(([l,v],i)=>({l,v,c:barColors[i%barColors.length]}))
+  );
+
+  // ── Task status donut chart
+  const cr=tasks.filter(t=>t.status==='created').length;
+  const ip=tasks.filter(t=>t.status==='in_progress').length;
+  const dn=tasks.filter(t=>t.status==='done').length;
+  document.getElementById('chart-donut').innerHTML = donutChart([
+    {l:T.statusCreated,    v:cr, c:'#6366f1'},
+    {l:T.statusInProgress, v:ip, c:'#f59e0b'},
+    {l:T.statusDone,       v:dn, c:'#10b981'},
+  ]);
+
+  // ── Average salary by position line/bar chart
+  const salMap={};
+  emps.forEach(e=>{
+    if(!salMap[e.position]) salMap[e.position]={sum:0,n:0};
+    salMap[e.position].sum+=parseFloat(e.salary);
+    salMap[e.position].n++;
+  });
+  const salItems=Object.entries(salMap).sort((a,b)=>b[1].sum/b[1].n - a[1].sum/a[1].n).slice(0,8);
+  document.getElementById('chart-salary').innerHTML = lineChart(
+    salItems.map(([l,v],i)=>({l, v:Math.round(v.sum/v.n), c:barColors[i%barColors.length]}))
+  );
+
+  // ── List: employees by position
+  document.getElementById('rep-pos').innerHTML=ps.length?ps.map(([p,n])=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 20px;border-bottom:1px solid var(--bd)">
+      <div style="font-weight:600;font-size:13.5px">${p}</div>
+      <div style="display:flex;align-items:center;gap:9px">
+        <div style="width:100px;background:var(--bd);border-radius:3px;height:5px">
+          <div style="width:${Math.round(n/emps.length*100)}%;background:var(--p);height:5px;border-radius:3px"></div></div>
+        <span style="font-size:13px;font-weight:700;min-width:18px;text-align:right">${n}</span></div></div>`).join('')
+    :`<div class="emp"><p>${T.noData}</p></div>`;
+
+  // ── List: tasks by employee
+  const em={};tasks.forEach(t=>{if(!t.employee_detail)return;const k=t.employee_detail.full_name;em[k]=(em[k]||0)+1});
+  const es=Object.entries(em).sort((a,b)=>b[1]-a[1]);
+  const mx=es[0]?.[1]||1;
+  document.getElementById('rep-tasks').innerHTML=es.length?es.map(([n,c])=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:11px 20px;border-bottom:1px solid var(--bd)">
+      <div class="av avsm" style="background:${aC(n)}">${ini(n)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n}</div>
+        <div style="width:100%;background:var(--bd);border-radius:3px;height:4px;margin-top:5px">
+          <div style="width:${Math.round(c/mx*100)}%;background:var(--b);height:4px;border-radius:3px"></div></div></div>
+      <span style="font-size:14px;font-weight:700;color:var(--p);min-width:22px;text-align:right">${c}</span></div>`).join('')
+    :`<div class="emp"><p>${T.noData}</p></div>`;
+}
+
+// ── PROFILE ───────────────────────────────────────────────
+async function pgProfile(){
+  if(!currentUser)return;
+  const [emps,tasks]=await Promise.all([getEmps(),getTasks()]);
+  document.getElementById('prof-info').innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:14px">
+      ${[['username','@'+currentUser.username],['Email',currentUser.email||'—'],
+         [T.fullName,[currentUser.first_name,currentUser.last_name].filter(Boolean).join(' ')||'—']]
+        .map(([l,v])=>`<div><div style="font-size:11px;color:var(--tm);font-weight:700;text-transform:uppercase;letter-spacing:.5px">${l}</div>
+          <div style="font-size:14.5px;font-weight:600;margin-top:4px">${v}</div></div><div class="dv"></div>`).join('')}</div>`;
+  document.getElementById('prof-act').innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:14px">
+      ${[[T.totalEmp,emps.length,'var(--p)'],[T.totalTask,tasks.length,'var(--b)'],
+         [T.doneTask,tasks.filter(t=>t.status==='done').length,'var(--g)'],
+         [T.inProgressTask,tasks.filter(t=>t.status==='in_progress').length,'var(--y)']]
+        .map(([l,v,c])=>`<div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13px;color:var(--tm)">${l}</span>
+          <span style="font-size:22px;font-weight:800;color:${c}">${v}</span></div><div class="dv"></div>`).join('')}</div>`;
+}
+
+// ── REPLACE ICON PLACEHOLDERS IN STATIC HTML ─────────────
+(function(){
+  document.body.innerHTML=document.body.innerHTML.replace(/\$\{IC\.(\w+)\}/g,(_,n)=>IC[n]||'');
+  // Re-bind modal overlay close (innerHTML reset removes listeners)
+  document.querySelectorAll('.mo').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('on')}));
+})();
+
+// ── INIT ─────────────────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.getElementById('auth').style.display!=='none'){
+    document.getElementById('lform').style.display!=='none'?doLogin():doReg();
+  }
+});
+
+// Apply lang switcher highlight on load
+document.querySelectorAll('.lsw button').forEach((b,i)=>b.classList.toggle('on',['uz','ru','en'][i]===lang));
+
+function init(){
+  T=LANGS[lang];
+  // Always clear token on page load — user must login every session
+  token=null;
+  localStorage.removeItem('hr_token');
+  applyTranslations();
+}
+init();
+</script>
+</body>
+</html>
